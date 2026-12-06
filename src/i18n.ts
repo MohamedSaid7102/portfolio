@@ -37,6 +37,7 @@ export const ui = {
   getInTouch: { en: 'Get in touch', ar: 'يلا نتكلّم' },
   langBtn: { en: 'عربي', ar: 'EN' },
   langAria: { en: 'Switch to Egyptian Arabic', ar: 'Switch to English' },
+  themeAria: { en: 'Switch between dark and light theme', ar: 'بدّل بين الدارك واللايت' },
   heroAria: { en: '3D illustration of a developer desk', ar: 'رسمة 3D لمكتب مطوّر' },
   currently: { en: 'Currently', ar: 'دلوقتي' },
   toolbox: { en: 'Toolbox', ar: 'عدّة الشغل' },

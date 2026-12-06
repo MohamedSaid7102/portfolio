@@ -60,6 +60,8 @@ function onScroll() {
   themed.forEach((s) => {
     if (s.getBoundingClientRect().top <= 40) theme = s.dataset.theme!;
   });
+  // in dark mode every section is dark
+  if (document.documentElement.dataset.mode === 'dark') theme = 'dark';
   nav.classList.toggle('nav--dark', theme === 'dark');
   let active = -1;
   sections.forEach((s, i) => {
@@ -79,6 +81,23 @@ window.addEventListener(
 );
 window.addEventListener('resize', onScroll);
 onScroll();
+
+/* ---- light / dark theme ---- */
+const themeBtn = $<HTMLButtonElement>('.nav__theme');
+const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+function applyTheme(dark: boolean) {
+  document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+  themeBtn.setAttribute('aria-pressed', String(dark));
+  metaTheme.content = dark ? '#0F1D27' : '#F4EFE6';
+  hero.setDark(dark);
+  onScroll();
+}
+applyTheme(document.documentElement.dataset.mode === 'dark');
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.mode !== 'dark';
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+  applyTheme(dark);
+});
 
 /* ---- language switch ---- */
 $<HTMLButtonElement>('.nav__lang').addEventListener('click', () => setLang(getLang() === 'ar' ? 'en' : 'ar'));

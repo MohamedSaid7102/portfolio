@@ -83,7 +83,8 @@ export function initHero(canvas: HTMLCanvasElement) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 
-  scene.add(new THREE.HemisphereLight('#fff8ee', '#d9c9b4', 1.6));
+  const hemi = new THREE.HemisphereLight('#fff8ee', '#d9c9b4', 1.6);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffffff', 2.4);
   sun.position.set(4, 8, 5);
   sun.castShadow = true;
@@ -124,6 +125,10 @@ export function initHero(canvas: HTMLCanvasElement) {
     desk.add(leg);
   }
   room.add(desk);
+  // warm desk lamp glow, only noticeable in dark mode
+  const lamp = new THREE.PointLight('#ffd9a0', 0, 6, 1.5);
+  lamp.position.set(0.2, 2.3, 0.6);
+  desk.add(lamp);
 
   // monitors
   const screens: ReturnType<typeof codeScreen>[] = [];
@@ -307,6 +312,15 @@ export function initHero(canvas: HTMLCanvasElement) {
     },
     setRtl(v: boolean) {
       rtl = v;
+    },
+    setDark(dark: boolean) {
+      hemi.intensity = dark ? 0.55 : 1.6;
+      hemi.color.set(dark ? '#9fb8d6' : '#fff8ee');
+      hemi.groundColor.set(dark ? '#1a2630' : '#d9c9b4');
+      sun.intensity = dark ? 1.1 : 2.4;
+      sun.color.set(dark ? '#c9d8ff' : '#ffffff');
+      lamp.intensity = dark ? 5 : 0;
+      (floor.material as THREE.ShadowMaterial).opacity = dark ? 0.35 : 0.12;
     },
   };
 }

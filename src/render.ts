@@ -13,6 +13,8 @@ const icons: Record<string, string> = {
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
   arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 };
 const icon = (n: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n]}</svg>`;
@@ -59,6 +61,9 @@ export function render(root: HTMLElement) {
   <header class="nav">
     <div class="nav__start">
       <a href="#top" class="nav__logo" aria-label="Back to top">MS</a>
+      <button type="button" class="nav__icon nav__theme" ${attr('aria-label', ui.themeAria)} aria-pressed="false">
+        <span class="i-moon">${icon('moon')}</span><span class="i-sun">${icon('sun')}</span>
+      </button>
     </div>
     <nav class="nav__pill" aria-label="Sections">
       <a href="#about">${T(ui.nav.about)}</a><a href="#work">${T(ui.nav.work)}</a><a href="#experience">${T(ui.nav.experience)}</a><a href="#contact">${T(ui.nav.contact)}</a>

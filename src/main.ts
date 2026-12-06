@@ -1,0 +1,87 @@
+import './styles.css';
+import { render } from './render';
+import { initHero, initHologram } from './scene';
+
+render(document.getElementById('app')!);
+
+const $ = <T extends Element>(s: string) => document.querySelector(s) as T;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+const hero = initHero($<HTMLCanvasElement>('.hero__canvas'));
+const holo = initHologram($<HTMLCanvasElement>('.about__canvas'));
+
+const heroCard = $<HTMLElement>('.hero__card');
+const about = $<HTMLElement>('.about');
+const counter = $<HTMLElement>('.about__counter span');
+const holoCards = [...document.querySelectorAll<HTMLElement>('.holo')];
+const nav = $<HTMLElement>('.nav');
+const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav__pill a')];
+const sections = navLinks.map((a) => $<HTMLElement>(a.getAttribute('href')!));
+
+/* ---- scroll-driven motion (one rAF-throttled handler) ---- */
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const vh = window.innerHeight;
+  const y = window.scrollY;
+
+  // hero: card tilts & shrinks as the dark about section rises over it
+  const hp = clamp(y / vh);
+  hero.setProgress(hp);
+  heroCard.style.transform = `translateY(${hp * -8}vh) rotate(${hp * -2.5}deg) scale(${1 - hp * 0.06})`;
+  heroCard.style.borderRadius = `0 0 ${Math.min(56, hp * 160)}px ${Math.min(56, hp * 160)}px`;
+
+  // about: progress across its sticky range
+  const r = about.getBoundingClientRect();
+  const ap = clamp(-r.top / (r.height - vh));
+  holo.setProgress(ap);
+  counter.textContent = String(Math.round(ap * 100)).padStart(3, '0');
+  holoCards.forEach((c) => c.classList.toggle('is-on', ap >= Number(c.dataset.at)));
+
+  // nav: dark theme while over dark sections, active link
+  const navY = 40;
+  const overDark = [about, $<HTMLElement>('.contact')].some((s) => {
+    const b = s.getBoundingClientRect();
+    return b.top <= navY && b.bottom >= navY;
+  });
+  nav.classList.toggle('nav--dark', overDark);
+  let active = -1;
+  sections.forEach((s, i) => {
+    if (s.getBoundingClientRect().top <= vh * 0.4) active = i;
+  });
+  navLinks.forEach((a, i) => a.classList.toggle('is-active', i === active));
+}
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    }
+  },
+  { passive: true },
+);
+window.addEventListener('resize', onScroll);
+onScroll();
+
+/* ---- reveal-on-enter ---- */
+const io = new IntersectionObserver(
+  (entries) =>
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    }),
+  { threshold: 0.15, rootMargin: '0px 0px -5% 0px' },
+);
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+/* ---- project art follows the cursor on featured rows ---- */
+document.querySelectorAll<HTMLElement>('.work__link').forEach((row) => {
+  row.addEventListener('pointermove', (e) => {
+    const b = row.getBoundingClientRect();
+    row.style.setProperty('--mx', `${e.clientX - b.left}px`);
+    row.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+});

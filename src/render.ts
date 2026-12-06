@@ -64,7 +64,7 @@ export function render(root: HTMLElement) {
   </header>
 
   <main>
-    <section class="hero" id="top">
+    <section class="hero" id="top" data-theme="light">
       <div class="hero__card">
         <canvas class="hero__canvas" aria-label="3D illustration of a developer desk"></canvas>
         <div class="hero__text">
@@ -75,7 +75,7 @@ export function render(root: HTMLElement) {
       </div>
     </section>
 
-    <section class="about" id="about">
+    <section class="about" id="about" data-theme="dark">
       <div class="about__sticky">
         <canvas class="about__canvas" aria-hidden="true"></canvas>
         <div class="about__cards">
@@ -96,10 +96,11 @@ export function render(root: HTMLElement) {
       </div>
     </section>
 
-    <section class="work" id="work">
+    <section class="work" id="work" data-theme="light">
       <div class="section__head reveal">
         <p class="eyebrow">Selected work</p>
         <h2>Projects</h2>
+        <div class="stage stage--work" aria-hidden="true"></div>
       </div>
       <ol class="work__list">${featured.map(featuredRow).join('')}</ol>
 
@@ -110,10 +111,11 @@ export function render(root: HTMLElement) {
       <ul class="cards">${playground.map(card).join('')}</ul>
     </section>
 
-    <section class="exp" id="experience">
+    <section class="exp" id="experience" data-theme="light">
       <div class="section__head reveal">
         <p class="eyebrow">Path so far</p>
         <h2>Experience</h2>
+        <div class="stage stage--exp" aria-hidden="true"></div>
       </div>
       <ol class="timeline">
         ${experience
@@ -144,7 +146,9 @@ export function render(root: HTMLElement) {
       </div>
     </section>
 
-    <section class="contact" id="contact">
+    <section class="contact" id="contact" data-theme="dark">
+      <div class="stage stage--contact" aria-hidden="true"></div>
+      <div class="contact__body">
       <p class="eyebrow reveal">Start a new project</p>
       <h2 class="contact__big reveal"><span>Let's work</span><span>together!</span></h2>
       <a class="btn btn--accent btn--lg reveal" href="mailto:${profile.email}">${profile.email}</a>
@@ -158,8 +162,10 @@ export function render(root: HTMLElement) {
           )
           .join('')}
       </ul>
+      </div>
     </section>
   </main>
+  <canvas class="avatar" aria-hidden="true"></canvas>
 
   <footer class="foot">
     <span>© ${year} ${profile.firstName} ${profile.lastName}</span>

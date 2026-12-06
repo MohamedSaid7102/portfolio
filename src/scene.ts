@@ -168,8 +168,8 @@ export function initHero(canvas: HTMLCanvasElement) {
 
   // chair
   const chair = new THREE.Group();
-  const seat = rbox(0.7, 0.08, 0.65, '#ffffff', 0.04);
-  seat.position.y = 0.62;
+  const seatMesh = rbox(0.7, 0.08, 0.65, '#ffffff', 0.04);
+  seatMesh.position.y = 0.62;
   const back = rbox(0.7, 0.75, 0.08, '#ffffff', 0.04);
   back.position.set(0, 1.02, 0.33);
   back.rotation.x = -0.1;
@@ -177,9 +177,14 @@ export function initHero(canvas: HTMLCanvasElement) {
   post.position.y = 0.3;
   const foot = rbox(0.6, 0.04, 0.6, '#9aa3ad', 0.02);
   foot.position.y = 0.03;
-  chair.add(seat, back, post, foot);
-  chair.position.set(-0.55, 0, 1.15);
-  chair.rotation.y = 0.5;
+  chair.add(seatMesh, back, post, foot);
+  chair.position.set(-0.3, 0, 0.95);
+  chair.rotation.y = 0.25;
+  // where the avatar sits: top of the seat, facing the desk
+  const seat = new THREE.Object3D();
+  seat.position.set(0, 0.66, 0.02);
+  seat.rotation.y = Math.PI;
+  chair.add(seat);
   room.add(chair);
 
   // plant
@@ -280,51 +285,47 @@ export function initHero(canvas: HTMLCanvasElement) {
     }
     cube.rotation.y = t * 0.8;
     cube.position.y = 1.24 + Math.sin(t * 2) * 0.03;
-    chair.rotation.y = 0.5 + Math.sin(t * 0.6) * 0.05;
+    chair.rotation.y = 0.25 + Math.sin(t * 0.6) * 0.04;
 
     // camera: gentle parallax + dolly-out on scroll
     const p = progress;
     const portrait = camera.aspect < 1;
     camera.position.set(3.4 + pointer.x * 0.3, 4.6 + p * 2.2 - pointer.y * 0.15, 7.2 + p * 2.5);
     // aim left of the room so it sits in the right part of the frame on wide screens
-    camera.lookAt(portrait ? 0.4 : -1.7, 1.55 - p * 0.6, 0);
+    camera.lookAt(portrait ? 0.3 : -1.7, (portrait ? 2.7 : 1.55) - p * 0.6, 0);
     renderer.render(scene, camera);
   };
   loop();
 
   return {
+    camera,
+    seat,
+    occluders: [chair, top] as THREE.Object3D[],
     setProgress(p: number) {
       progress = p;
     },
   };
 }
 
+/** Camera used by the about stage; the avatar overlay shares it so both line up. */
+export function holoCamPose(aspect: number) {
+  const portrait = aspect < 1;
+  return {
+    fov: portrait ? 50 : 35,
+    pos: new THREE.Vector3(0, portrait ? 1.6 : 1.4, portrait ? 10 : 7),
+    target: new THREE.Vector3(0, portrait ? 0.7 : 0.9, 0),
+  };
+}
+/** Top of the hologram platform, where the avatar stands. */
+export const PLATFORM = new THREE.Vector3(0, -0.15, 0);
+
 /* ---------- about: holographic emblem ---------- */
 export function initHologram(canvas: HTMLCanvasElement) {
   const renderer = makeRenderer(canvas, false);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 1.4, 7);
-  camera.lookAt(0, 0.9, 0);
 
   const glow = '#3be2a0';
-  const solid = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1, 1),
-    new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.4, flatShading: true }),
-  );
-  const wire = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.02, 1),
-    new THREE.MeshBasicMaterial({ color: glow, wireframe: true, transparent: true, opacity: 0.9 }),
-  );
-  const emblem = new THREE.Group();
-  emblem.add(solid, wire);
-  emblem.position.y = 1.2;
-  scene.add(emblem);
-
-  // clip plane sweeps from solid → wireframe as you scroll
-  const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-  (solid.material as THREE.Material).clippingPlanes = [plane];
-  renderer.localClippingEnabled = true;
 
   scene.add(new THREE.HemisphereLight('#bfefff', '#0b1d2a', 2));
   const key = new THREE.DirectionalLight('#ffffff', 2);
@@ -367,11 +368,10 @@ export function initHologram(canvas: HTMLCanvasElement) {
     const { clientWidth: w, clientHeight: h } = canvas;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const portrait = w / h < 1;
-    camera.fov = portrait ? 50 : 35;
-    // portrait: back off and aim lower so the platform stays between the stacked cards
-    camera.position.set(0, portrait ? 1.6 : 1.4, portrait ? 10 : 7);
-    camera.lookAt(0, portrait ? 0.7 : 0.9, 0);
+    const pose = holoCamPose(w / h);
+    camera.fov = pose.fov;
+    camera.position.copy(pose.pos);
+    camera.lookAt(pose.target);
     camera.updateProjectionMatrix();
   };
   resize();
@@ -382,11 +382,7 @@ export function initHologram(canvas: HTMLCanvasElement) {
     requestAnimationFrame(loop);
     if (!visible) return;
     const t = clock.getElapsedTime();
-    emblem.rotation.y = t * 0.4 + progress * 3;
-    emblem.rotation.x = Math.sin(t * 0.5) * 0.15;
-    emblem.position.y = 1.2 + Math.sin(t * 1.4) * 0.06;
-    // solid part shrinks from top to bottom as progress grows
-    plane.constant = 2.4 - progress * 2.6;
+    ringMat.opacity = 0.7 + Math.sin(t * 2) * 0.15 + progress * 0.1;
     renderer.render(scene, camera);
   };
   loop();

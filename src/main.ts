@@ -1,6 +1,7 @@
 import './styles.css';
 import { render } from './render';
 import { initHero, initHologram } from './scene';
+import { initAvatar } from './avatar';
 
 render(document.getElementById('app')!);
 
@@ -11,11 +12,24 @@ const hero = initHero($<HTMLCanvasElement>('.hero__canvas'));
 const holo = initHologram($<HTMLCanvasElement>('.about__canvas'));
 
 const heroCard = $<HTMLElement>('.hero__card');
+initAvatar({
+  canvas: $<HTMLCanvasElement>('.avatar'),
+  hero,
+  heroCard,
+  about: $<HTMLElement>('.about'),
+  aboutSticky: $<HTMLElement>('.about__sticky'),
+  stages: [
+    { el: $<HTMLElement>('.stage--work'), pose: 'ledge', settle: 0.55 },
+    { el: $<HTMLElement>('.stage--exp'), pose: 'point', settle: 0.6 },
+    { el: $<HTMLElement>('.stage--contact'), pose: 'crossed', settle: 0.95 },
+  ],
+});
 const about = $<HTMLElement>('.about');
 const counter = $<HTMLElement>('.about__counter span');
 const holoCards = [...document.querySelectorAll<HTMLElement>('.holo')];
 const nav = $<HTMLElement>('.nav');
 const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav__pill a')];
+const themed = [...document.querySelectorAll<HTMLElement>('[data-theme]')];
 const sections = navLinks.map((a) => $<HTMLElement>(a.getAttribute('href')!));
 
 /* ---- scroll-driven motion (one rAF-throttled handler) ---- */
@@ -38,13 +52,12 @@ function onScroll() {
   counter.textContent = String(Math.round(ap * 100)).padStart(3, '0');
   holoCards.forEach((c) => c.classList.toggle('is-on', ap >= Number(c.dataset.at)));
 
-  // nav: dark theme while over dark sections, active link
-  const navY = 40;
-  const overDark = [about, $<HTMLElement>('.contact')].some((s) => {
-    const b = s.getBoundingClientRect();
-    return b.top <= navY && b.bottom >= navY;
+  // nav theme = the topmost section under the nav (later sections stack above earlier ones)
+  let theme = 'light';
+  themed.forEach((s) => {
+    if (s.getBoundingClientRect().top <= 40) theme = s.dataset.theme!;
   });
-  nav.classList.toggle('nav--dark', overDark);
+  nav.classList.toggle('nav--dark', theme === 'dark');
   let active = -1;
   sections.forEach((s, i) => {
     if (s.getBoundingClientRect().top <= vh * 0.4) active = i;

@@ -3,6 +3,7 @@ import { render } from './render';
 import { initHero, initHologram } from './scene';
 import { initAvatar } from './avatar';
 import { initLang, setLang, getLang, onLang } from './i18n';
+import { sfx } from './sfx';
 
 render(document.getElementById('app')!);
 initLang();
@@ -97,10 +98,37 @@ themeBtn.addEventListener('click', () => {
   const dark = document.documentElement.dataset.mode !== 'dark';
   localStorage.setItem('theme', dark ? 'dark' : 'light');
   applyTheme(dark);
+  sfx.toggle(dark);
+});
+
+/* ---- sound effects ---- */
+const soundBtn = $<HTMLButtonElement>('.nav__sound');
+soundBtn.setAttribute('aria-pressed', String(!sfx.isMuted()));
+soundBtn.addEventListener('click', () => {
+  sfx.setMuted(!sfx.isMuted());
+  soundBtn.setAttribute('aria-pressed', String(!sfx.isMuted()));
+  sfx.click(); // audible confirmation only when turning sound on
+});
+const clickable = 'a, button, .card';
+const special = '.nav__theme, .nav__lang, .nav__sound';
+document.addEventListener('click', (e) => {
+  const el = (e.target as Element).closest(clickable);
+  if (el && !el.matches(special)) sfx.click();
+});
+// hover twinkles: mouse/trackpad only, once per element entered
+let hovered: Element | null = null;
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const el = (e.target as Element).closest(clickable);
+  if (el && el !== hovered) sfx.hover();
+  hovered = el;
 });
 
 /* ---- language switch ---- */
-$<HTMLButtonElement>('.nav__lang').addEventListener('click', () => setLang(getLang() === 'ar' ? 'en' : 'ar'));
+$<HTMLButtonElement>('.nav__lang').addEventListener('click', () => {
+  setLang(getLang() === 'ar' ? 'en' : 'ar');
+  sfx.flip();
+});
 onLang((l) => {
   hero.setRtl(l === 'ar');
   onScroll();

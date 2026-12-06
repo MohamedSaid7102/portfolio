@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { holoCamPose, PLATFORM } from './scene';
+import { sfx } from './sfx';
 
 /* =====================================================================
    A small original 3D character drawn on one transparent overlay canvas.
@@ -328,6 +329,19 @@ export function initAvatar(d: AvatarDeps) {
   let lastY = -1;
   let idleFrames = 0;
 
+  // whoosh on take-off, thud on landing (either scroll direction)
+  let seg = '';
+  let phase = '';
+  function trackJump(key: string, k: number) {
+    const p = k < 0.05 ? 'start' : k > 0.95 ? 'end' : 'air';
+    if (key === seg) {
+      if (phase !== 'air' && p === 'air') sfx.whoosh();
+      if (phase === 'air' && p !== 'air') sfx.thud();
+    }
+    seg = key;
+    phase = p;
+  }
+
   function frame() {
     requestAnimationFrame(frame);
     const t = clock.getElapsedTime();
@@ -350,6 +364,7 @@ export function initAvatar(d: AvatarDeps) {
     if (hp < 1) {
       /* ---------- hero: sitting at the desk → jump onto the platform ---------- */
       const k = smooth((hp - 0.08) / 0.92);
+      trackJump('hero', k);
       const hc = d.hero.camera;
       const from: CamPose = { pos: hc.position, quat: hc.quaternion, fov: hc.fov };
       const to = holoCam();
@@ -393,6 +408,7 @@ export function initAvatar(d: AvatarDeps) {
       const b = stops[Math.min(i + 1, stops.length - 1)];
       const win = Math.min(vh * 0.6, Math.max(1, b.y - a.y));
       const k = b === a ? 0 : smooth((y - (b.y - win)) / win);
+      trackJump('stop' + i, k);
       const sa = a.state();
       const sb = k > 0 ? b.state() : sa;
       avatar.position.copy(sa.pos.clone().lerp(sb.pos, k));

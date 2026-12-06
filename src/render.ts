@@ -14,6 +14,8 @@ const icons: Record<string, string> = {
   file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
   arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  soundOff: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 };
 const icon = (n: string) =>
@@ -63,6 +65,9 @@ export function render(root: HTMLElement) {
       <a href="#top" class="nav__logo" aria-label="Back to top">MS</a>
       <button type="button" class="nav__icon nav__theme" ${attr('aria-label', ui.themeAria)} aria-pressed="false">
         <span class="i-moon">${icon('moon')}</span><span class="i-sun">${icon('sun')}</span>
+      </button>
+      <button type="button" class="nav__icon nav__sound" ${attr('aria-label', ui.soundAria)} aria-pressed="true">
+        <span class="i-on">${icon('sound')}</span><span class="i-off">${icon('soundOff')}</span>
       </button>
     </div>
     <nav class="nav__pill" aria-label="Sections">

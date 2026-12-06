@@ -38,6 +38,7 @@ const sections = navLinks.map((a) => $<HTMLElement>(a.getAttribute('href')!));
 
 /* ---- scroll-driven motion (one rAF-throttled handler) ---- */
 let ticking = false;
+let dripStep = -1;
 function onScroll() {
   ticking = false;
   const vh = window.innerHeight;
@@ -54,6 +55,13 @@ function onScroll() {
   const ap = clamp(-r.top / (r.height - vh));
   holo.setProgress(ap);
   counter.textContent = String(Math.round(ap * 100)).padStart(3, '0');
+  // water drips while the About counter "loads": one every 4%, a fuller one at 100
+  const step = Math.floor(ap * 25);
+  if (step !== dripStep) {
+    if (ap >= 1) sfx.drip(1, true);
+    else if (ap > 0) sfx.drip(ap);
+    dripStep = step;
+  }
   holoCards.forEach((c) => c.classList.toggle('is-on', ap >= Number(c.dataset.at)));
 
   // nav theme = the topmost section under the nav (later sections stack above earlier ones)

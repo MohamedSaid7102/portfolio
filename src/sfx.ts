@@ -103,6 +103,29 @@ export const sfx = {
     tone('sine', 150, 55, 0.16, 0.6);
     noise(0.06, 0.1, 900, 400, 0.7);
   },
+  /**
+   * Water drip for the About "loading" counter: a sine that sweeps sharply up
+   * (the "bloop") plus a tiny delayed plip. `progress` 0..1 lifts the pitch a
+   * little, like a vessel filling; `full` adds a deeper, rounder final drop.
+   */
+  drip(progress: number, full = false) {
+    if (!ready(full ? 'dripFull' : 'drip', full ? 600 : 110)) return;
+    const t = ctx!.currentTime;
+    const base = jitter(full ? 380 : 520 + progress * 480);
+    const o = ctx!.createOscillator();
+    const g = ctx!.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(base, t);
+    o.frequency.exponentialRampToValueAtTime(base * (full ? 3.2 : 2.6), t + (full ? 0.07 : 0.045));
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(full ? 0.55 : 0.38, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (full ? 0.2 : 0.11));
+    o.connect(g).connect(master!);
+    o.start(t);
+    o.stop(t + 0.25);
+    tone('sine', base * 1.9, base * 3, 0.035, full ? 0.14 : 0.09, full ? 0.09 : 0.055);
+    if (full) tone('sine', base * 1.5, base * 2.4, 0.05, 0.07, 0.2);
+  },
   isMuted: () => muted,
   setMuted(m: boolean) {
     muted = m;

@@ -2,13 +2,16 @@ import './styles.css';
 import { render } from './render';
 import { initHero, initHologram } from './scene';
 import { initAvatar } from './avatar';
+import { initLang, setLang, getLang, onLang } from './i18n';
 
 render(document.getElementById('app')!);
+initLang();
 
 const $ = <T extends Element>(s: string) => document.querySelector(s) as T;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 const hero = initHero($<HTMLCanvasElement>('.hero__canvas'));
+hero.setRtl(getLang() === 'ar');
 const holo = initHologram($<HTMLCanvasElement>('.about__canvas'));
 
 const heroCard = $<HTMLElement>('.hero__card');
@@ -76,6 +79,13 @@ window.addEventListener(
 );
 window.addEventListener('resize', onScroll);
 onScroll();
+
+/* ---- language switch ---- */
+$<HTMLButtonElement>('.nav__lang').addEventListener('click', () => setLang(getLang() === 'ar' ? 'en' : 'ar'));
+onLang((l) => {
+  hero.setRtl(l === 'ar');
+  onScroll();
+});
 
 /* ---- reveal-on-enter ---- */
 const io = new IntersectionObserver(

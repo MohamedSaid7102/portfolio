@@ -1,4 +1,5 @@
 import { profile, skills, experience, education, featured, playground, links, type Project } from './data';
+import { T, attr, ui } from './i18n';
 
 const icons: Record<string, string> = {
   mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>',
@@ -30,24 +31,24 @@ const featuredRow = (p: Project, i: number) => `
       <span class="work__idx">${String(i + 1).padStart(2, '0')}</span>
       <span class="work__main">
         <span class="work__title">${p.title}</span>
-        <span class="work__blurb">${p.blurb}</span>
+        <span class="work__blurb">${T(p.blurb)}</span>
       </span>
       <span class="work__tags">${p.tags.map((t) => `<em>${t}</em>`).join('')}</span>
       <span class="work__go">${icon('arrow')}</span>
       ${art(p, i)}
     </a>
-    ${p.code ? `<a class="work__code" href="${p.code}" ${ext}>Source</a>` : ''}
+    ${p.code ? `<a class="work__code" href="${p.code}" ${ext}>${T(ui.source)}</a>` : ''}
   </li>`;
 
 const card = (p: Project, i: number) => `
   <li class="card reveal" style="--d:${i * 60}ms">
     ${art(p, i + featured.length)}
     <h4>${p.title}</h4>
-    <p>${p.blurb}</p>
+    <p>${T(p.blurb)}</p>
     <div class="card__foot">
       <span class="card__tags">${p.tags.map((t) => `#${t}`).join(' ')}</span>
       <span class="card__links">
-        <a href="${p.demo}" ${ext}>Demo</a>${p.code ? `<a href="${p.code}" ${ext}>Code</a>` : ''}
+        <a href="${p.demo}" ${ext}>${T(ui.demo)}</a>${p.code ? `<a href="${p.code}" ${ext}>${T(ui.code)}</a>` : ''}
       </span>
     </div>
   </li>`;
@@ -56,20 +57,25 @@ export function render(root: HTMLElement) {
   const year = new Date().getFullYear();
   root.innerHTML = `
   <header class="nav">
-    <a href="#top" class="nav__logo" aria-label="Back to top">MS</a>
+    <div class="nav__start">
+      <a href="#top" class="nav__logo" aria-label="Back to top">MS</a>
+    </div>
     <nav class="nav__pill" aria-label="Sections">
-      <a href="#about">About</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+      <a href="#about">${T(ui.nav.about)}</a><a href="#work">${T(ui.nav.work)}</a><a href="#experience">${T(ui.nav.experience)}</a><a href="#contact">${T(ui.nav.contact)}</a>
     </nav>
-    <a class="btn btn--accent" href="mailto:${profile.email}">Get in touch</a>
+    <div class="nav__end">
+      <button type="button" class="nav__icon nav__lang" ${attr('aria-label', ui.langAria)}>${T(ui.langBtn)}</button>
+      <a class="btn btn--accent" href="mailto:${profile.email}">${T(ui.getInTouch)}</a>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="top" data-theme="light">
       <div class="hero__card">
-        <canvas class="hero__canvas" aria-label="3D illustration of a developer desk"></canvas>
+        <canvas class="hero__canvas" ${attr('aria-label', ui.heroAria)}></canvas>
         <div class="hero__text">
-          <h1 class="hero__name"><span>${profile.firstName}</span><span>${profile.lastName}</span></h1>
-          <span class="tag">${profile.role}</span>
+          <h1 class="hero__name">${T(profile.firstName)}${T(profile.lastName)}</h1>
+          <span class="tag">${T(profile.role)}</span>
         </div>
         <a href="#about" class="hero__scroll" aria-label="Scroll to about"><span></span></a>
       </div>
@@ -80,15 +86,15 @@ export function render(root: HTMLElement) {
         <canvas class="about__canvas" aria-hidden="true"></canvas>
         <div class="about__cards">
           <div class="holo holo--a" data-at="0.08">
-            <strong>${profile.firstName} ${profile.lastName}</strong>
-            <small>${icon('pin')} ${profile.location}</small>
+            <strong>${T(profile.firstName)} ${T(profile.lastName)}</strong>
+            <small>${icon('pin')} ${T(profile.location)}</small>
           </div>
-          <div class="holo holo--b" data-at="0.28"><p>${profile.objective}</p></div>
+          <div class="holo holo--b" data-at="0.28"><p>${T(profile.objective)}</p></div>
           <div class="holo holo--c" data-at="0.48">
-            <small>Currently</small><strong>${profile.now}</strong>
+            <small>${T(ui.currently)}</small><strong>${T(profile.now)}</strong>
           </div>
           <div class="holo holo--d" data-at="0.66">
-            <small>Toolbox</small>
+            <small>${T(ui.toolbox)}</small>
             <ul class="chips">${skills.map((s) => `<li>${s}</li>`).join('')}</ul>
           </div>
         </div>
@@ -98,23 +104,23 @@ export function render(root: HTMLElement) {
 
     <section class="work" id="work" data-theme="light">
       <div class="section__head reveal">
-        <p class="eyebrow">Selected work</p>
-        <h2>Projects</h2>
+        <p class="eyebrow">${T(ui.selectedWork)}</p>
+        <h2>${T(ui.projects)}</h2>
         <div class="stage stage--work" aria-hidden="true"></div>
       </div>
       <ol class="work__list">${featured.map(featuredRow).join('')}</ol>
 
       <div class="section__head section__head--sm reveal">
-        <p class="eyebrow">Playground</p>
-        <h3>Small experiments</h3>
+        <p class="eyebrow">${T(ui.playground)}</p>
+        <h3>${T(ui.experiments)}</h3>
       </div>
       <ul class="cards">${playground.map(card).join('')}</ul>
     </section>
 
     <section class="exp" id="experience" data-theme="light">
       <div class="section__head reveal">
-        <p class="eyebrow">Path so far</p>
-        <h2>Experience</h2>
+        <p class="eyebrow">${T(ui.path)}</p>
+        <h2>${T(ui.experience)}</h2>
         <div class="stage stage--exp" aria-hidden="true"></div>
       </div>
       <ol class="timeline">
@@ -122,11 +128,11 @@ export function render(root: HTMLElement) {
           .map(
             (j) => `
           <li class="timeline__item reveal">
-            <span class="timeline__period">${j.period}</span>
+            <span class="timeline__period">${T(j.period)}</span>
             <div>
-              <h3>${j.role}</h3>
-              <a class="timeline__org" href="${j.url}" ${ext}>${j.org}</a>
-              <ul>${j.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+              <h3>${T(j.role)}</h3>
+              <a class="timeline__org" href="${j.url}" ${ext}>${T(j.org)}</a>
+              <ul>${j.points.map((p) => `<li>${T(p)}</li>`).join('')}</ul>
             </div>
           </li>`,
           )
@@ -138,8 +144,8 @@ export function render(root: HTMLElement) {
             (e) => `
           <div class="edu__item reveal">
             <span class="timeline__period">${e.period}</span>
-            <h3>${e.title}</h3>
-            ${e.url ? `<a href="${e.url}" ${ext}>${e.org} ↗</a>` : `<span>${e.org}</span>`}
+            <h3>${T(e.title)}</h3>
+            ${e.url ? `<a href="${e.url}" ${ext}>${T(e.org)} ↗</a>` : `<span>${T(e.org)}</span>`}
           </div>`,
           )
           .join('')}
@@ -149,15 +155,15 @@ export function render(root: HTMLElement) {
     <section class="contact" id="contact" data-theme="dark">
       <div class="stage stage--contact" aria-hidden="true"></div>
       <div class="contact__body">
-      <p class="eyebrow reveal">Start a new project</p>
-      <h2 class="contact__big reveal"><span>Let's work</span><span>together!</span></h2>
+      <p class="eyebrow reveal">${T(ui.newProject)}</p>
+      <h2 class="contact__big reveal">${T(ui.workTogether1)}${T(ui.workTogether2)}</h2>
       <a class="btn btn--accent btn--lg reveal" href="mailto:${profile.email}">${profile.email}</a>
       <ul class="contact__links">
         ${links
           .map(
             (l, i) => `
           <li class="reveal" style="--d:${i * 40}ms">
-            <a href="${l.href}" ${l.href.startsWith('mailto') ? '' : ext}>${icon(l.icon)}<span>${l.label}</span></a>
+            <a href="${l.href}" ${l.href.startsWith('mailto') ? '' : ext}>${icon(l.icon)}<span>${T(l.label)}</span></a>
           </li>`,
           )
           .join('')}
@@ -168,7 +174,7 @@ export function render(root: HTMLElement) {
   <canvas class="avatar" aria-hidden="true"></canvas>
 
   <footer class="foot">
-    <span>© ${year} ${profile.firstName} ${profile.lastName}</span>
-    <span>${profile.headline}</span>
+    <span>© ${year} ${T(profile.firstName)} ${T(profile.lastName)}</span>
+    <span>${T(profile.headline)}</span>
   </footer>`;
 }

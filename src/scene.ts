@@ -254,6 +254,7 @@ export function initHero(canvas: HTMLCanvasElement) {
   });
 
   let progress = 0; // 0 → hero top, 1 → hero scrolled away
+  let rtl = false; // Arabic: name sits on the right, so frame the room on the left
   let visible = true;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
 
@@ -292,7 +293,7 @@ export function initHero(canvas: HTMLCanvasElement) {
     const portrait = camera.aspect < 1;
     camera.position.set(3.4 + pointer.x * 0.3, 4.6 + p * 2.2 - pointer.y * 0.15, 7.2 + p * 2.5);
     // aim left of the room so it sits in the right part of the frame on wide screens
-    camera.lookAt(portrait ? 0.3 : -1.7, (portrait ? 2.7 : 1.55) - p * 0.6, 0);
+    camera.lookAt(portrait ? 0.3 : rtl ? 1.5 : -1.7, (portrait ? 2.7 : 1.55) - p * 0.6, 0);
     renderer.render(scene, camera);
   };
   loop();
@@ -303,6 +304,9 @@ export function initHero(canvas: HTMLCanvasElement) {
     occluders: [chair, top] as THREE.Object3D[],
     setProgress(p: number) {
       progress = p;
+    },
+    setRtl(v: boolean) {
+      rtl = v;
     },
   };
 }

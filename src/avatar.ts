@@ -49,6 +49,16 @@ function mix(a: Pose, b: Pose, t: number): Pose {
   return o;
 }
 
+/** Left/right swap, used for right-to-left (Arabic) layouts. */
+function mirrorPose(p: Pose): Pose {
+  return {
+    ...p, headY: -p.headY,
+    aShX: p.bShX, aShY: -p.bShY, aShZ: -p.bShZ, aEl: p.bEl,
+    bShX: p.aShX, bShY: -p.aShY, bShZ: -p.aShZ, bEl: p.aEl,
+    aHip: p.bHip, bHip: p.aHip, aKnee: p.bKnee, bKnee: p.aKnee,
+  };
+}
+
 /* ---------------- rig ---------------- */
 interface Rig {
   root: THREE.Group; hips: THREE.Group; torso: THREE.Group; head: THREE.Group;
@@ -304,7 +314,8 @@ export function initAvatar(d: AvatarDeps) {
     const r = s.el.getBoundingClientRect();
     const pos = screenToWorld(r.left + r.width / 2, r.bottom, r.height);
     const pose = s.pose;
-    const yaw = yawToCamera(pos) + (pose === 'point' ? -0.35 : pose === 'ledge' ? -0.25 : -0.15);
+    const turn = pose === 'point' ? -0.35 : pose === 'ledge' ? -0.25 : -0.15;
+    const yaw = yawToCamera(pos) + (document.dir === 'rtl' ? -turn : turn);
     return { pos, yaw, pose, holo: -99, shadow: pose === 'ledge' ? 0 : 1 };
   }
   const docY = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
@@ -390,6 +401,7 @@ export function initAvatar(d: AvatarDeps) {
       const hop = Math.sin(Math.PI * k);
       pose = mix(mix(POSES[sa.pose], POSES[sb.pose], k), POSES.jump, hop * 0.85);
       holoY = lerp(sa.holo, sb.holo, smooth(k * 1.5));
+      if (document.dir === 'rtl') pose = mirrorPose(pose);
       shadowAmt = lerp(sa.shadow, sb.shadow, k) * (1 - hop);
     }
     avatar.position.y += extraArc;
@@ -400,7 +412,9 @@ export function initAvatar(d: AvatarDeps) {
       pose.headY += pointer.x * 0.3 * (hp >= 1 ? 1 : 0);
       pose.headX += pointer.y * 0.12 * (hp >= 1 ? 1 : 0);
       const ledgeW = 1 - Math.abs(pose.hipY - POSES.ledge.hipY) * 1.2;
-      if (pose.bShZ < -2) pose.bShY += Math.sin(t * 6) * 0.35 * clamp01(ledgeW);
+      const wave = Math.sin(t * 6) * 0.35 * clamp01(ledgeW);
+      if (pose.bShZ < -2) pose.bShY += wave;
+      else if (pose.aShZ > 2) pose.aShY -= wave; // mirrored (RTL)
       pose.aHip += Math.sin(t * 2.2) * 0.12 * clamp01(ledgeW) * (pose.aHip < -1 ? 1 : 0);
       pose.bHip += Math.sin(t * 2.2 + 1) * 0.12 * clamp01(ledgeW) * (pose.bHip < -1 ? 1 : 0);
     }
